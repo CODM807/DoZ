@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>XO ARENA</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap');
+
+*{box-sizing:border-box}
+body{
+margin:0;min-height:100vh;color:white;
+font-family:Vazirmatn,sans-serif;
+background:radial-gradient(circle at top,#263e70,#10172d 55%,#070b17);
+}
+button,input{font:inherit}
+button{
+border:0;border-radius:13px;padding:12px;
+color:white;font-weight:800;cursor:pointer;
+background:linear-gradient(135deg,#05b9c9,#5755c9);
+}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4}
+.app{max-width:950px;margin:auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.logo{font-size:23px;font-weight:900;color:#4ce5e8}
+.status{font-size:11px;color:#4ce5e8;background:#172746;padding:8px 12px;border-radius:20px}
+.panel{
+background:linear-gradient(145deg,#192744,#10182d);
+border:1px solid #35496f;border-radius:20px;
+padding:16px;margin-bottom:13px;
+box-shadow:0 12px 35px #0005;
+}
+.hero{text-align:center;padding:25px 12px}
+h1{font-size:30px;margin:5px}
+p{color:#aab8d7;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.pink{background:linear-gradient(135deg,#d43d91,#7748c9)}
+.gray{background:#293b5c}
+.grid{display:grid;grid-template-columns:1fr 300px;gap:13px}
+.title{font-weight:900;margin-bottom:12px}
+input{
+background:#091326;border:1px solid #34466b;
+color:white;padding:11px;border-radius:11px;min-width:0;width:100%;
+outline:none;
+}
+.row{display:flex;gap:7px;margin:10px 0}
+.friend{
+display:flex;align-items:center;justify-content:space-between;
+background:#0b152a;padding:10px;border-radius:12px;margin:7px 0;
+font-size:13px;
+}
+.chat{
+height:150px;overflow:auto;background:#091326;
+border:1px solid #2c3c5e;border-radius:12px;padding:9px;
+font-size:12px;
+}
+.message{margin:6px 0;overflow-wrap:anywhere}
+.message b{color:#4ce5e8}
+.game{display:none}
+.board{
+width:min(85vw,360px);aspect-ratio:1;
+display:grid;grid-template-columns:repeat(3,1fr);
+gap:9px;padding:10px;margin:15px auto;
+background:#24385c;border-radius:20px;
+}
+.cell{
+background:linear-gradient(145deg,#1d2b49,#10192d);
+border:1px solid #40547b;border-radius:15px;
+font-size:clamp(42px,12vw,70px);
+color:#4ce5e8;font-weight:900;
+display:grid;place-items:center;
+}
+.cell.o{color:#ff5ca8}
+.turn{text-align:center;font-weight:900;font-size:18px}
+.game-buttons{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.notice{color:#ffce83;font-size:11px;line-height:2;margin-top:12px}
+.hidden{display:none!important}
+@media(max-width:700px){
+.grid{grid-template-columns:1fr}
+.app{padding:10px}
+h1{font-size:26px}
+}
+@media(orientation:landscape) and (max-height:600px){
+.app{max-width:1100px}
+.grid{grid-template-columns:1fr 280px}
+.hero{padding:12px}
+h1{font-size:23px}
+.board{width:min(48vh,280px);margin:8px auto}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+<div class="logo">✕ XO ARENA</div>
+<div class="status" id="status">● حالت آزمایشی</div>
+</header>
+
+<section id="lobby">
+<div class="panel hero">
+<div style="color:#4ce5e8">ONLINE GAMING ARENA</div>
+<h1>به میدان دوز خوش آمدی</h1>
+<p>دوستت را دعوت کن یا با یک حریف تصادفی بازی کن.</p>
+<div class="actions">
+<button onclick="randomGame()">⚡ شروع رندوم</button>
+<button class="pink" onclick="inviteFriend()">✉ دعوت دوست</button>
+</div>
+<div class="notice" id="notice">
+این نسخه نمایشی است؛ برای آنلاین واقعی باید سرور وصل شود.
+</div>
+</div>
+
+<div class="grid">
+<div>
+<div class="panel">
+<div class="title">💬 چت لابی</div>
+<div class="chat" id="lobbyChat"></div>
+<div class="row">
+<input id="lobbyInput" placeholder="پیامت را بنویس...">
+<button onclick="sendLobby()">ارسال</button>
+</div>
+</div>
+</div>
+
+<div>
+<div class="panel">
+<div class="title">👥 دوستان من</div>
+<div class="row">
+<input id="friendInput" placeholder="نام دوست">
+<button onclick="addFriend()">+</button>
+</div>
+<div id="friends">
+<p>هنوز دوستی نداری.</p>
+</div>
+</div>
+
+<div class="panel">
+<div class="title">📨 درخواست‌ها</div>
+<div id="requests"><p>درخواستی وجود ندارد.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="panel game" id="game">
+<div class="title">🎮 مسابقه دوز</div>
+<div class="turn" id="turn">نوبت تو</div>
+<div class="board" id="board"></div>
+
+<div class="game-buttons">
+<button class="gray" onclick="backLobby()">بازگشت به لابی</button>
+<button onclick="restart()">بازی دوباره</button>
+</div>
+
+<div class="panel" style="margin-top:15px">
+<div class="title">🎙 ویس‌چت</div>
+<div style="text-align:center">
+<button class="pink" onclick="voiceChat()">فعال‌کردن میکروفون</button>
+<p id="voiceStatus">ویس‌چت خاموش است</p>
+</div>
+</div>
+
+<div class="panel">
+<div class="title">💬 چت مسابقه</div>
+<div class="chat" id="gameChat"></div>
+<div class="row">
+<input id="gameInput" placeholder="پیام برای حریف...">
+<button onclick="sendGame()">ارسال</button>
+</div>
+</div>
+</section>
+
+</div>
+
+<script>
+let friends=[];
+let board=Array(9).fill("");
+let turn="X";
+let playing=false;
+let mic=null;
+
+function addMessage(element,name,text){
+const box=document.getElementById(element);
+const line=document.createElement("div");
+line.className="message";
+const b=document.createElement("b");
+b.textContent=name+": ";
+line.appendChild(b);
+line.appendChild(document.createTextNode(text));
+box.appendChild(line);
+box.scrollTop=box.scrollHeight;
+}
+
+function sendLobby(){
+const input=document.getElementById("lobbyInput");
+if(!input.value.trim())return;
+addMessage("lobbyChat","من",input.value);
+input.value="";
+}
+
+function sendGame(){
+const input=document.getElementById("gameInput");
+if(!input.value.trim())return;
+addMessage("gameChat","من",input.value);
+input.value="";
+}
+
+function addFriend(){
+const input=document.getElementById("friendInput");
+const name=input.value.trim();
+if(!name)return;
+if(friends.includes(name)){
+alert("این دوست قبلاً اضافه شده!");
+return;
+}
+friends.push(name);
+renderFriends();
+input.value="";
+document.getElementById("notice").textContent=
+"دوست به فهرست محلی اضافه شد؛ درخواست واقعی نیازمند سرور است.";
+}
+
+function renderFriends(){
+const box=document.getElementById("friends");
+box.innerHTML="";
+if(!friends.length){
+box.innerHTML="<p>هنوز دوستی نداری.</p>";
+return;
+}
+friends.forEach(name=>{
+const item=document.createElement("div");
+item.className="friend";
+const label=document.createElement("span");
+label.textContent="🟢 "+name;
+const btn=document.createElement("button");
+btn.textContent="دعوت";
+btn.onclick=()=>inviteFriend(name);
+item.append(label,btn);
+box.append(item);
+});
+}
+
+function inviteFriend(name){
+name=name||friends[0];
+if(!name){
+alert("اول یک دوست اضافه کن.");
+return;
+}
+if(confirm("دعوت برای "+name+" ارسال شود؟")){
+alert("در نسخه نمایشی امکان ارسال دعوت واقعی وجود ندارد.");
+}
+}
+
+function randomGame(){
+document.getElementById("lobby").classList.add("hidden");
+document.getElementById("game").style.display="block";
+board=Array(9).fill("");
+turn="X";
+playing=true;
+draw();
+addMessage("gameChat","سیستم","بازی شروع شد!");
+document.getElementById("turn").textContent="نوبت تو";
+}
+
+function draw(){
+const area=document.getElementById("board");
+area.innerHTML="";
+board.forEach((value,index)=>{
+const cell=document.createElement("button");
+cell.className="cell "+(value==="O"?"o":"");
+cell.textContent=value;
+cell.disabled=!!value||!playing;
+cell.onclick=()=>move(index);
+area.append(cell);
+});
+}
+
+function move(index){
+if(!playing||board[index])return;
+board[index]=turn;
+draw();
+if(checkWin(turn)){
+playing=false;
+document.getElementById("turn").textContent=
+turn==="X"?"🏆 تو برنده شدی!":"🏆 حریف برنده شد!";
+return;
+}
+if(board.every(Boolean)){
+playing=false;
+document.getElementById("turn").textContent="🤝 مساوی!";
+return;
+}
+turn=turn==="X"?"O":"X";
+document.getElementById("turn").textContent=
+turn==="X"?"نوبت تو":"نوبت حریف";
+if(turn==="O")setTimeout(computerMove,450);
+}
+
+function computerMove(){
+if(!playing)return;
+let empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);
+if(!empty.length)return;
+let choice=empty[Math.floor(Math.random()*empty.length)];
+board[choice]="O";
+draw();
+if(checkWin("O")){
+playing=false;
+document.getElementById("turn").textContent="حریف برنده شد!";
+return;
+}
+if(board.every(Boolean)){
+playing=false;
+document.getElementById("turn").textContent="🤝 مساوی!";
+return;
+}
+turn="X";
+document.getElementById("turn").textContent="نوبت تو";
+}
+
+function checkWin(p){
+const lines=[
+[0,1,2],[3,4,5],[6,7,8],
+[0,3,6],[1,4,7],[2,5,8],
+[0,4,8],[2,4,6]
+];
+return lines.some(line=>line.every(i=>board[i]===p));
+}
+
+function restart(){
+board=Array(9).fill("");
+turn="X";
+playing=true;
+draw();
+document.getElementById("turn").textContent="نوبت تو";
+}
+
+function backLobby(){
+playing=false;
+document.getElementById("game").style.display="none";
+document.getElementById("lobby").classList.remove("hidden");
+}
+
+async function voiceChat(){
+try{
+if(!navigator.mediaDevices?.getUserMedia){
+throw new Error("مرورگر یا اتصال امن پشتیبانی نمی‌شود");
+}
+mic=await navigator.mediaDevices.getUserMedia({audio:true});
+document.getElementById("voiceStatus").textContent=
+"🎙 میکروفون فعال شد؛ صدای تو فقط در این دستگاه دریافت می‌شود.";
+}catch(e){
+document.getElementById("voiceStatus").textContent=
+"دسترسی میکروفون ممکن نیست. سایت باید HTTPS باشد و اجازه میکروفون بدهی.";
+}
+}
+</script>
+</body>
+</html>
