@@ -2,360 +2,529 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>XO ARENA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بازی دوز</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap');
-
-*{box-sizing:border-box}
-body{
-margin:0;min-height:100vh;color:white;
-font-family:Vazirmatn,sans-serif;
-background:radial-gradient(circle at top,#263e70,#10172d 55%,#070b17);
+• { margin:0; padding:0; box-sizing:border-box; font-family:Tahoma,sans-serif; }
+body {
+min-height:100vh;
+background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);
+display:flex; flex-direction:column; align-items:center; justify-content:center;
+color:#fff; padding:20px;
 }
-button,input{font:inherit}
-button{
-border:0;border-radius:13px;padding:12px;
-color:white;font-weight:800;cursor:pointer;
-background:linear-gradient(135deg,#05b9c9,#5755c9);
-}
-button:active{transform:scale(.97)}
-button:disabled{opacity:.4}
-.app{max-width:950px;margin:auto;padding:14px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
-.logo{font-size:23px;font-weight:900;color:#4ce5e8}
-.status{font-size:11px;color:#4ce5e8;background:#172746;padding:8px 12px;border-radius:20px}
-.panel{
-background:linear-gradient(145deg,#192744,#10182d);
-border:1px solid #35496f;border-radius:20px;
-padding:16px;margin-bottom:13px;
-box-shadow:0 12px 35px #0005;
-}
-.hero{text-align:center;padding:25px 12px}
-h1{font-size:30px;margin:5px}
-p{color:#aab8d7;font-size:13px}
-.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
-.pink{background:linear-gradient(135deg,#d43d91,#7748c9)}
-.gray{background:#293b5c}
-.grid{display:grid;grid-template-columns:1fr 300px;gap:13px}
-.title{font-weight:900;margin-bottom:12px}
-input{
-background:#091326;border:1px solid #34466b;
-color:white;padding:11px;border-radius:11px;min-width:0;width:100%;
-outline:none;
-}
-.row{display:flex;gap:7px;margin:10px 0}
-.friend{
-display:flex;align-items:center;justify-content:space-between;
-background:#0b152a;padding:10px;border-radius:12px;margin:7px 0;
-font-size:13px;
-}
-.chat{
-height:150px;overflow:auto;background:#091326;
-border:1px solid #2c3c5e;border-radius:12px;padding:9px;
-font-size:12px;
-}
-.message{margin:6px 0;overflow-wrap:anywhere}
-.message b{color:#4ce5e8}
-.game{display:none}
-.board{
-width:min(85vw,360px);aspect-ratio:1;
-display:grid;grid-template-columns:repeat(3,1fr);
-gap:9px;padding:10px;margin:15px auto;
-background:#24385c;border-radius:20px;
-}
-.cell{
-background:linear-gradient(145deg,#1d2b49,#10192d);
-border:1px solid #40547b;border-radius:15px;
-font-size:clamp(42px,12vw,70px);
-color:#4ce5e8;font-weight:900;
-display:grid;place-items:center;
-}
-.cell.o{color:#ff5ca8}
-.turn{text-align:center;font-weight:900;font-size:18px}
-.game-buttons{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.notice{color:#ffce83;font-size:11px;line-height:2;margin-top:12px}
-.hidden{display:none!important}
-@media(max-width:700px){
-.grid{grid-template-columns:1fr}
-.app{padding:10px}
-h1{font-size:26px}
-}
-@media(orientation:landscape) and (max-height:600px){
-.app{max-width:1100px}
-.grid{grid-template-columns:1fr 280px}
-.hero{padding:12px}
-h1{font-size:23px}
-.board{width:min(48vh,280px);margin:8px auto}
+h1 { font-size:2rem; margin-bottom:15px;
+background:linear-gradient(90deg,#00d4ff,#ff00d4);
+-webkit-background-clip:text; -webkit-text-fill-color:transparent; text-align:center; }
+.menu { display:flex; flex-direction:column; gap:12px; width:100%; max-width:320px; }
+.menu input { padding:12px 18px; border-radius:50px; border:1px solid rgba(255,255,255,0.3);
+background:rgba(255,255,255,0.1); color:#fff; font-size:1rem; text-align:center;
+text-transform:uppercase; letter-spacing:3px; }
+.menu input::placeholder { color:rgba(255,255,255,0.5); letter-spacing:normal; }
+.btn { padding:12px 30px; font-size:1rem; font-weight:bold;
+color:#fff; cursor:pointer; background:linear-gradient(90deg,#00d4ff,#ff00d4);
+border:none; border-radius:50px; transition:transform 0.2s; }
+.btn:hover { transform:scale(1.05); }
+.btn:disabled { opacity:0.5; cursor:wait; }
+.btn.secondary { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); }
+.btn.robot { background:linear-gradient(90deg,#ffcc00,#ff6600); }
+.btn.random { background:linear-gradient(90deg,#00ff88,#00d4ff); color:#000; }
+.divider { text-align:center; font-size:0.85rem; opacity:0.6; margin:5px 0; }
+.room-code { font-size:1.05rem; margin:8px 0; padding:10px 22px;
+background:rgba(0,212,255,0.15); border:1px dashed #00d4ff;
+border-radius:12px; letter-spacing:3px; text-align:center; }
+.room-code b { color:#00d4ff; font-size:1.6rem; letter-spacing:5px; }
+.copy-hint { font-size:0.75rem; opacity:0.6; margin-top:5px; }
+.status { font-size:1.05rem; margin:10px 0 15px; padding:10px 22px;
+border-radius:50px; background:rgba(255,255,255,0.1);
+border:1px solid rgba(255,255,255,0.2); min-height:44px;
+display:flex; align-items:center; text-align:center; }
+.board { display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
+background:rgba(255,255,255,0.05); padding:12px; border-radius:20px;
+border:1px solid rgba(255,255,255,0.1); }
+.cell { width:85px; height:85px; background:rgba(255,255,255,0.08);
+border:2px solid rgba(255,255,255,0.15); border-radius:15px;
+display:flex; align-items:center; justify-content:center;
+font-size:2.8rem; font-weight:bold; cursor:pointer; transition:all 0.25s;
+user-select:none; }
+.cell:hover { background:rgba(255,255,255,0.15); }
+.cell.x { color:#00d4ff; text-shadow:0 0 15px #00d4ff; }
+.cell.o { color:#ff00d4; text-shadow:0 0 15px #ff00d4; }
+.cell.win { background:rgba(0,255,136,0.3); border-color:#00ff88;
+animation:pulse 0.6s ease infinite alternate; }
+@keyframes pulse { from{transform:scale(1);} to{transform:scale(1.08);} }
+.cell.filled { cursor:not-allowed; }
+.score { display:flex; gap:25px; margin-top:15px; font-size:0.9rem; opacity:0.85; }
+.score b { font-size:1.2rem; display:block; text-align:center; }
+.x-score b { color:#00d4ff; } .o-score b { color:#ff00d4; }
+.hidden { display:none !important; }
+.you-are { font-size:0.9rem; opacity:0.85; margin-bottom:8px; }
+.actions { display:flex; gap:10px; margin-top:15px; flex-wrap:wrap; justify-content:center; }
+.actions .btn { padding:10px 20px; font-size:0.9rem; }
+.spinner { display:inline-block; width:14px; height:14px;
+border:2px solid rgba(255,255,255,0.3); border-top-color:#fff;
+border-radius:50%; animation:spin 0.8s linear infinite; margin-left:6px; vertical-align:middle; }
+@keyframes spin { to { transform:rotate(360deg); } }
+@media (max-width:400px) {
+.cell { width:72px; height:72px; font-size:2.3rem; }
+h1 { font-size:1.5rem; }
 }
 </style>
 </head>
-
 <body>
-<div class="app">
 
-<header>
-<div class="logo">✕ XO ARENA</div>
-<div class="status" id="status">● حالت آزمایشی</div>
-</header>
+<h1>🎮 دوز</h1>
 
-<section id="lobby">
-<div class="panel hero">
-<div style="color:#4ce5e8">ONLINE GAMING ARENA</div>
-<h1>به میدان دوز خوش آمدی</h1>
-<p>دوستت را دعوت کن یا با یک حریف تصادفی بازی کن.</p>
-<div class="actions">
-<button onclick="randomGame()">⚡ شروع رندوم</button>
-<button class="pink" onclick="inviteFriend()">✉ دعوت دوست</button>
-</div>
-<div class="notice" id="notice">
-این نسخه نمایشی است؛ برای آنلاین واقعی باید سرور وصل شود.
-</div>
+<div class="menu" id="menu">
+<button class="btn robot" onclick="startRobotGame()">🤖 بازی با ربات</button>
+<div class="divider">— یا آنلاین —</div>
+<button class="btn random" id="randomBtn" onclick="findRandom()">🎲 حریف تصادفی</button>
+<button class="btn" onclick="createRoom()">🏠 ساخت اتاق</button>
+<input type="text" id="joinInput" placeholder="کد اتاق" maxlength="5">
+<button class="btn secondary" onclick="joinRoom()">🚪 ورود به اتاق</button>
 </div>
 
-<div class="grid">
-<div>
-<div class="panel">
-<div class="title">💬 چت لابی</div>
-<div class="chat" id="lobbyChat"></div>
-<div class="row">
-<input id="lobbyInput" placeholder="پیامت را بنویس...">
-<button onclick="sendLobby()">ارسال</button>
-</div>
-</div>
-</div>
-
-<div>
-<div class="panel">
-<div class="title">👥 دوستان من</div>
-<div class="row">
-<input id="friendInput" placeholder="نام دوست">
-<button onclick="addFriend()">+</button>
-</div>
-<div id="friends">
-<p>هنوز دوستی نداری.</p>
-</div>
-</div>
-
-<div class="panel">
-<div class="title">📨 درخواست‌ها</div>
-<div id="requests"><p>درخواستی وجود ندارد.</p></div>
-</div>
-</div>
-</div>
-</section>
-
-<section class="panel game" id="game">
-<div class="title">🎮 مسابقه دوز</div>
-<div class="turn" id="turn">نوبت تو</div>
+<div id="game" class="hidden" style="display:flex; flex-direction:column; align-items:center;">
+<div class="room-code" id="roomCode" style="display:none;"></div>
+<div class="you-are" id="youAre"></div>
+<div class="status" id="status">...</div>
 <div class="board" id="board"></div>
-
-<div class="game-buttons">
-<button class="gray" onclick="backLobby()">بازگشت به لابی</button>
-<button onclick="restart()">بازی دوباره</button>
+<div class="score">
+<span class="x-score">✕<b id="scoreX">0</b></span>
+<span class="o-score">◯<b id="scoreO">0</b></span>
 </div>
-
-<div class="panel" style="margin-top:15px">
-<div class="title">🎙 ویس‌چت</div>
-<div style="text-align:center">
-<button class="pink" onclick="voiceChat()">فعال‌کردن میکروفون</button>
-<p id="voiceStatus">ویس‌چت خاموش است</p>
+<div class="actions">
+<button class="btn" onclick="resetGame()">🔄 بازی جدید</button>
+<button class="btn secondary" onclick="backToMenu()">🏠 منو</button>
 </div>
 </div>
 
-<div class="panel">
-<div class="title">💬 چت مسابقه</div>
-<div class="chat" id="gameChat"></div>
-<div class="row">
-<input id="gameInput" placeholder="پیام برای حریف...">
-<button onclick="sendGame()">ارسال</button>
-</div>
-</div>
-</section>
-
-</div>
-
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script>
-let friends=[];
-let board=Array(9).fill("");
-let turn="X";
-let playing=false;
-let mic=null;
+const menu = document.getElementById('menu');
+const gameEl = document.getElementById('game');
+const boardEl = document.getElementById('board');
+const statusEl = document.getElementById('status');
+const scoreXEl = document.getElementById('scoreX');
+const scoreOEl = document.getElementById('scoreO');
+const roomCodeEl = document.getElementById('roomCode');
+const youAreEl = document.getElementById('youAre');
+const randomBtn = document.getElementById('randomBtn');
 
-function addMessage(element,name,text){
-const box=document.getElementById(element);
-const line=document.createElement("div");
-line.className="message";
-const b=document.createElement("b");
-b.textContent=name+": ";
-line.appendChild(b);
-line.appendChild(document.createTextNode(text));
-box.appendChild(line);
-box.scrollTop=box.scrollHeight;
-}
+let mode = null;
+let mySymbol = null;
+let robotSymbol = null;
+let client = null;
+let roomTopic = null;
+let myId = Math.random().toString(36).slice(2, 10);
+let opponentId = null;
+let state = { board: Array(9).fill(''), turn: 'X', winner: null, scoreX: 0, scoreO: 0 };
+let cells = [];
+let waitingTimer = null;
+let randomQueueTopic = 'tictactoe_iran_v1_queue';
+const winLines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 
-function sendLobby(){
-const input=document.getElementById("lobbyInput");
-if(!input.value.trim())return;
-addMessage("lobbyChat","من",input.value);
-input.value="";
-}
-
-function sendGame(){
-const input=document.getElementById("gameInput");
-if(!input.value.trim())return;
-addMessage("gameChat","من",input.value);
-input.value="";
-}
-
-function addFriend(){
-const input=document.getElementById("friendInput");
-const name=input.value.trim();
-if(!name)return;
-if(friends.includes(name)){
-alert("این دوست قبلاً اضافه شده!");
-return;
-}
-friends.push(name);
-renderFriends();
-input.value="";
-document.getElementById("notice").textContent=
-"دوست به فهرست محلی اضافه شد؛ درخواست واقعی نیازمند سرور است.";
+for (let i = 0; i < 9; i++) {
+const c = document.createElement('div');
+c.className = 'cell';
+c.addEventListener('click', () => onClick(i));
+boardEl.appendChild(c);
+cells.push(c);
 }
 
-function renderFriends(){
-const box=document.getElementById("friends");
-box.innerHTML="";
-if(!friends.length){
-box.innerHTML="<p>هنوز دوستی نداری.</p>";
-return;
+function checkWinner(b) {
+for (const [a,c,d] of winLines) {
+if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
 }
-friends.forEach(name=>{
-const item=document.createElement("div");
-item.className="friend";
-const label=document.createElement("span");
-label.textContent="🟢 "+name;
-const btn=document.createElement("button");
-btn.textContent="دعوت";
-btn.onclick=()=>inviteFriend(name);
-item.append(label,btn);
-box.append(item);
+return b.every(x => x) ? 'draw' : null;
+}
+
+function genCode() {
+const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+let s = '';
+for (let i = 0; i < 5; i++) s += chars[Math.floor(Math.random()*chars.length)];
+return s;
+}
+
+// ============ اتصال MQTT ============
+function connectMQTT() {
+return new Promise((resolve, reject) => {
+if (client && client.connected) return resolve(client);
+const c = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', {
+clientId: 'ttt_' + myId + '_' + Math.random().toString(36).slice(2, 6),
+clean: true,
+connectTimeout: 10000,
+reconnectPeriod: 2000
+});
+let resolved = false;
+c.on('connect', () => {
+if (!resolved) { resolved = true; client = c; resolve(c); }
+});
+c.on('error', (e) => {
+console.error('MQTT error', e);
+if (!resolved) { resolved = true; reject(e); }
+});
+setTimeout(() => { if (!resolved) { resolved = true; reject(new Error('timeout')); } }, 12000);
 });
 }
 
-function inviteFriend(name){
-name=name||friends[0];
-if(!name){
-alert("اول یک دوست اضافه کن.");
+// ============ بازی رندوم ============
+async function findRandom() {
+randomBtn.disabled = true;
+randomBtn.innerHTML = 'جستجو... <span class="spinner"></span>';
+statusEl.textContent = 'در حال اتصال به سرور...';
+menu.classList.add('hidden');
+gameEl.classList.remove('hidden');
+roomCodeEl.style.display = 'none';
+youAreEl.textContent = 'حالت تصادفی';
+state = { board: Array(9).fill(''), turn: 'X', winner: null, scoreX: 0, scoreO: 0 };
+render();
+
+try {
+await connectMQTT();
+} catch (e) {
+statusEl.textContent = '⚠️ اتصال به سرور برقرار نشد. اینترنت رو چک کن';
+randomBtn.disabled = false;
+randomBtn.textContent = '🎲 حریف تصادفی';
 return;
 }
-if(confirm("دعوت برای "+name+" ارسال شود؟")){
-alert("در نسخه نمایشی امکان ارسال دعوت واقعی وجود ندارد.");
-}
-}
 
-function randomGame(){
-document.getElementById("lobby").classList.add("hidden");
-document.getElementById("game").style.display="block";
-board=Array(9).fill("");
-turn="X";
-playing=true;
-draw();
-addMessage("gameChat","سیستم","بازی شروع شد!");
-document.getElementById("turn").textContent="نوبت تو";
-}
+mode = 'random';
 
-function draw(){
-const area=document.getElementById("board");
-area.innerHTML="";
-board.forEach((value,index)=>{
-const cell=document.createElement("button");
-cell.className="cell "+(value==="O"?"o":"");
-cell.textContent=value;
-cell.disabled=!!value||!playing;
-cell.onclick=()=>move(index);
-area.append(cell);
+// در صف منتظر بمان و هر ۲ ثانیه یه ping بفرست
+statusEl.innerHTML = 'در حال جستجوی حریف... <span class="spinner"></span>';
+
+const onQueueMsg = async (topic, payload) => {
+try {
+const msg = JSON.parse(payload.toString());
+if (msg.type === 'queue' && msg.id !== myId && msg.status === 'waiting' && !opponentId) {
+// یکی دیگه هم منتظره، من بهش وصل شم
+opponentId = msg.id;
+const isHost = myId < opponentId; // هر دو طرف تصمیم یکسان می‌گیرن
+mySymbol = isHost ? 'X' : 'O';
+const room = 'tictactoe_room_' + [myId, opponentId].sort().join('_');
+roomTopic = room;
+client.unsubscribe(randomQueueTopic);
+
+// اعلام به طرف مقابل
+client.publish(room + '/match', JSON.stringify({
+type: 'match', host: isHost ? myId : opponentId,
+guest: isHost ? opponentId : myId,
+hostSymbol: 'X', guestSymbol: 'O'
+}));
+
+client.subscribe(room + '/#');
+enterRoom(room, mySymbol);
+statusEl.textContent = '✅ حریف پیدا شد!';
+}
+} catch(e) {}
+};
+
+client.subscribe(randomQueueTopic);
+client.on('message', (t, p) => {
+if (mode === 'random' && !opponentId) onQueueMsg(t, p);
+else handleRoomMsg(t, p);
 });
+
+// پیام ورود به صف
+const sendPing = () => {
+if (opponentId || mode !== 'random') return;
+client.publish(randomQueueTopic, JSON.stringify({
+type: 'queue', id: myId, status: 'waiting', ts: Date.now()
+}));
+};
+sendPing();
+waitingTimer = setInterval(sendPing, 2000);
+
+// اگه تا ۳۰ ثانیه کسی نیومد
+setTimeout(() => {
+if (!opponentId && mode === 'random') {
+clearInterval(waitingTimer);
+statusEl.textContent = '😔 کسی پیدا نشد. دوباره امتحان کن';
+client.unsubscribe(randomQueueTopic);
+}
+}, 30000);
 }
 
-function move(index){
-if(!playing||board[index])return;
-board[index]=turn;
-draw();
-if(checkWin(turn)){
-playing=false;
-document.getElementById("turn").textContent=
-turn==="X"?"🏆 تو برنده شدی!":"🏆 حریف برنده شد!";
+// ============ اتاق با کد ============
+async function createRoom() {
+const code = genCode();
+mode = 'room';
+mySymbol = 'X';
+opponentId = null;
+roomTopic = 'tictactoe_room_code_' + code;
+state = { board: Array(9).fill(''), turn: 'X', winner: null, scoreX: 0, scoreO: 0 };
+menu.classList.add('hidden');
+gameEl.classList.remove('hidden');
+roomCodeEl.style.display = 'block';
+roomCodeEl.innerHTML = کد اتاق: &lt;b&gt;${code}</b><div class="copy-hint">این کد رو به حریف بده</div>; youAreEl.innerHTML =تو <b style="color:#00d4ff">✕</b> هستی (میزبان)`;
+statusEl.innerHTML = 'در حال اتصال... <span class="spinner"></span>';
+render();
+
+try {
+await connectMQTT();
+client.subscribe(roomTopic + '/#');
+client.on('message', handleRoomMsg);
+
+statusEl.innerHTML = ⏳ منتظر حریف... کد &lt;b style="color:#00d4ff"&gt;${code}</b> رو بفرست`;
+
+// هر ۲ ثانیه presence بفرست تا مهمان بفهمه میزبان هست
+const presenceTimer = setInterval(() => {
+if (mode !== 'room') { clearInterval(presenceTimer); return; }
+client.publish(roomTopic + '/presence', JSON.stringify({ id: myId, role: 'host' }));
+}, 2000);
+client.publish(roomTopic + '/presence', JSON.stringify({ id: myId, role: 'host' }));
+
+} catch (e) {
+statusEl.textContent = '⚠️ اتصال برقرار نشد';
+}
+}
+
+async function joinRoom() {
+const code = document.getElementById('joinInput').value.trim().toUpperCase();
+if (code.length < 4) return alert('کد معتبر نیست');
+mode = 'room';
+mySymbol = 'O';
+opponentId = null;
+roomTopic = 'tictactoe_room_code_' + code;
+state = { board: Array(9).fill(''), turn: 'X', winner: null, scoreX: 0, scoreO: 0 };
+menu.classList.add('hidden');
+gameEl.classList.remove('hidden');
+roomCodeEl.style.display = 'none';
+youAreEl.innerHTML = تو &lt;b style="color:#ff00d4"&gt;◯&lt;/b&gt; هستی (مهمان);
+statusEl.innerHTML = 'در حال اتصال... <span class="spinner"></span>';
+render();
+
+try {
+await connectMQTT();
+client.subscribe(roomTopic + '/#');
+client.on('message', handleRoomMsg);
+
+// به میزبان اعلام ورود
+setTimeout(() => {
+client.publish(roomTopic + '/join', JSON.stringify({ id: myId, role: 'guest' }));
+}, 500);
+
+setTimeout(() => {
+if (!opponentId) {
+statusEl.textContent = '⚠️ میزبان پیدا نشد. کد رو چک کن';
+}
+}, 6000);
+} catch (e) {
+statusEl.textContent = '⚠️ اتصال برقرار نشد';
+}
+}
+
+// ============ پردازش پیام‌های اتاق ============
+function handleRoomMsg(topic, payload) {
+let msg;
+try { msg = JSON.parse(payload.toString()); } catch(e) { return; }
+
+// پیام join از مهمان
+if (msg.type === 'join' && mySymbol === 'X' && !opponentId) {
+opponentId = msg.id;
+client.publish(roomTopic + '/accept', JSON.stringify({
+type: 'accept', host: myId, guest: msg.id
+}));
+client.publish(roomTopic + '/state', JSON.stringify({ type: 'state', state }));
+enterRoom(roomTopic, 'X');
+statusEl.textContent = '✅ حریف وصل شد!';
+}
+
+// پیام accept از میزبان
+if (msg.type === 'accept' && mySymbol === 'O' && !opponentId) {
+opponentId = msg.host;
+enterRoom(roomTopic, 'O');
+statusEl.textContent = '✅ وصل شدی!';
+}
+
+// پیام state
+if (msg.type === 'state' && msg.state) {
+state = msg.state;
+render();
+}
+
+// پیام reset
+if (msg.type === 'reset') {
+state = { board: Array(9).fill(''), turn: 'X', winner: null,
+scoreX: state.scoreX || 0, scoreO: state.scoreO || 0 };
+render();
+}
+}
+
+function enterRoom(topic, symbol) {
+mySymbol = symbol;
+roomTopic = topic;
+if (waitingTimer) { clearInterval(waitingTimer); waitingTimer = null; }
+youAreEl.innerHTML = تو &lt;b style="color:${symbol==='X'?'#00d4ff':'#ff00d4'}">${symbol==='X'?'✕':'◯'}&lt;/b&gt; هستی;
+}
+
+// ============ حرکت ============
+function onClick(i) {
+if (state.winner || state.board[i]) return;
+if (state.turn !== mySymbol) return;
+makeMove(i, mySymbol);
+}
+
+function makeMove(i, symbol) {
+const newBoard = [...state.board];
+newBoard[i] = symbol;
+const win = checkWinner(newBoard);
+const isFull = newBoard.every(c => c);
+
+state.board = newBoard;
+if (win) {
+state.winner = win;
+if (win === 'X') state.scoreX++;
+else if (win === 'O') state.scoreO++;
+} else if (isFull) {
+state.winner = 'draw';
+} else {
+state.turn = symbol === 'X' ? 'O' : 'X';
+}
+render();
+
+if (mode === 'online' || mode === 'room' || mode === 'random') {
+if (client && client.connected && roomTopic) {
+client.publish(roomTopic + '/state', JSON.stringify({ type: 'state', state }));
+}
+}
+
+if (mode === 'robot' && !state.winner && state.turn === robotSymbol) {
+setTimeout(() => robotMove(), 350);
+}
+}
+
+// ============ ربات ============
+function minimax(b, isMax, depth) {
+const w = checkWinner(b);
+if (w === robotSymbol) return 10 - depth;
+if (w === mySymbol) return depth - 10;
+if (w === 'draw') return 0;
+if (isMax) {
+let best = -Infinity;
+for (let i = 0; i < 9; i++) if (!b[i]) {
+b[i] = robotSymbol;
+best = Math.max(best, minimax(b, false, depth+1));
+b[i] = '';
+}
+return best;
+} else {
+let best = Infinity;
+for (let i = 0; i < 9; i++) if (!b[i]) {
+b[i] = mySymbol;
+best = Math.min(best, minimax(b, true, depth+1));
+b[i] = '';
+}
+return best;
+}
+}
+
+function robotMove() {
+if (state.winner) return;
+const b = [...state.board];
+let bestScore = -Infinity, bestMove = -1;
+for (let i = 0; i < 9; i++) if (!b[i]) {
+b[i] = robotSymbol;
+const s = minimax(b, false, 0);
+b[i] = '';
+if (s > bestScore) { bestScore = s; bestMove = i; }
+}
+if (bestMove >= 0) makeMove(bestMove, robotSymbol);
+}
+
+function startRobotGame() {
+mode = 'robot';
+mySymbol = 'X';
+robotSymbol = 'O';
+state = { board: Array(9).fill(''), turn: 'X', winner: null, scoreX: 0, scoreO: 0 };
+menu.classList.add('hidden');
+gameEl.classList.remove('hidden');
+roomCodeEl.style.display = 'none';
+youAreEl.innerHTML = تو &lt;b style="color:#00d4ff"&gt;✕&lt;/b&gt; هستی — ربات &lt;b style="color:#ff00d4"&gt;◯&lt;/b>;
+render();
+}
+
+// ============ رندر ============
+function render() {
+const { board, turn, winner, scoreX = 0, scoreO = 0 } = state;
+scoreXEl.textContent = scoreX;
+scoreOEl.textContent = scoreO;
+
+for (let i = 0; i < 9; i++) {
+const c = cells[i];
+c.textContent = board[i] === 'X' ? '✕' : board[i] === 'O' ? '◯' : '';
+c.className = 'cell';
+if (board[i] === 'X') c.classList.add('x','filled');
+if (board[i] === 'O') c.classList.add('o','filled');
+}
+
+if (winner) {
+if (winner === 'draw') {
+statusEl.textContent = '🤝 مساوی شد!';
+} else {
+for (const line of winLines) {
+const [a,b,c] = line;
+if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+line.forEach(i => cells[i].classList.add('win'));
+}
+}
+if (mode === 'robot') {
+statusEl.innerHTML = winner === mySymbol ? '🎉 تو بردی!' : '🤖 ربات برد!';
+} else {
+statusEl.innerHTML = 🎉 بازیکن ${winner === 'X' ? '✕' : '◯'} برد!`;
+}
+}
 return;
 }
-if(board.every(Boolean)){
-playing=false;
-document.getElementById("turn").textContent="🤝 مساوی!";
-return;
+
+if (mode === 'robot') {
+statusEl.innerHTML = turn === mySymbol ? '🟢 نوبت توئه — ✕ بزن' : '🤖 ربات فکر می‌کنه...';
+} else if (mode === 'random' && !opponentId) {
+statusEl.innerHTML = 'در حال جستجوی حریف... <span class="spinner"></span>';
+} else if (mode === 'room' && !opponentId) {
+// status رو دست نزن
+} else {
+if (turn === mySymbol) statusEl.innerHTML = 🟢 نوبت توئه —${turn === 'X' ? '✕' : '◯'} بزن; else statusEl.innerHTML =⏳ نوبت حریفه`;
 }
-turn=turn==="X"?"O":"X";
-document.getElementById("turn").textContent=
-turn==="X"?"نوبت تو":"نوبت حریف";
-if(turn==="O")setTimeout(computerMove,450);
 }
 
-function computerMove(){
-if(!playing)return;
-let empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);
-if(!empty.length)return;
-let choice=empty[Math.floor(Math.random()*empty.length)];
-board[choice]="O";
-draw();
-if(checkWin("O")){
-playing=false;
-document.getElementById("turn").textContent="حریف برنده شد!";
-return;
+// ============ ریست ============
+function resetGame() {
+if (mode === 'robot') {
+state = { board: Array(9).fill(''), turn: 'X', winner: null,
+scoreX: state.scoreX || 0, scoreO: state.scoreO || 0 };
+render();
+} else if (roomTopic && client && client.connected) {
+const newState = { board: Array(9).fill(''), turn: 'X', winner: null,
+scoreX: state.scoreX || 0, scoreO: state.scoreO || 0 };
+state = newState;
+render();
+client.publish(roomTopic + '/reset', JSON.stringify({ type: 'reset' }));
 }
-if(board.every(Boolean)){
-playing=false;
-document.getElementById("turn").textContent="🤝 مساوی!";
-return;
-}
-turn="X";
-document.getElementById("turn").textContent="نوبت تو";
 }
 
-function checkWin(p){
-const lines=[
-[0,1,2],[3,4,5],[6,7,8],
-[0,3,6],[1,4,7],[2,5,8],
-[0,4,8],[2,4,6]
-];
-return lines.some(line=>line.every(i=>board[i]===p));
+function backToMenu() {
+if (waitingTimer) { clearInterval(waitingTimer); waitingTimer = null; }
+if (client) {
+try { client.unsubscribe(randomQueueTopic); } catch(e){}
+if (roomTopic) { try { client.unsubscribe(roomTopic + '/#'); } catch(e){} }
+}
+mode = null; mySymbol = null; robotSymbol = null;
+opponentId = null; roomTopic = null;
+state = { board: Array(9).fill(''), turn: 'X', winner: null, scoreX: 0, scoreO: 0 };
+gameEl.classList.add('hidden');
+menu.classList.remove('hidden');
+randomBtn.disabled = false;
+randomBtn.textContent = '🎲 حریف تصادفی';
+document.getElementById('joinInput').value = '';
 }
 
-function restart(){
-board=Array(9).fill("");
-turn="X";
-playing=true;
-draw();
-document.getElementById("turn").textContent="نوبت تو";
-}
-
-function backLobby(){
-playing=false;
-document.getElementById("game").style.display="none";
-document.getElementById("lobby").classList.remove("hidden");
-}
-
-async function voiceChat(){
-try{
-if(!navigator.mediaDevices?.getUserMedia){
-throw new Error("مرورگر یا اتصال امن پشتیبانی نمی‌شود");
-}
-mic=await navigator.mediaDevices.getUserMedia({audio:true});
-document.getElementById("voiceStatus").textContent=
-"🎙 میکروفون فعال شد؛ صدای تو فقط در این دستگاه دریافت می‌شود.";
-}catch(e){
-document.getElementById("voiceStatus").textContent=
-"دسترسی میکروفون ممکن نیست. سایت باید HTTPS باشد و اجازه میکروفون بدهی.";
-}
-}
+window.startRobotGame = startRobotGame;
+window.createRoom = createRoom;
+window.joinRoom = joinRoom;
+window.findRandom = findRandom;
+window.resetGame = resetGame;
+window.backToMenu = backToMenu;
 </script>
 </body>
 </html>
